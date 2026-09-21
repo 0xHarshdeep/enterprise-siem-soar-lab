@@ -1,0 +1,25 @@
+# Linux auditd rules for SIEM lab - covers exec, privesc, persistence
+-w /etc/passwd -p wa -k identity
+-w /etc/shadow -p wa -k identity
+-w /etc/sudoers -p wa -k priv_esc
+-w /etc/ssh/sshd_config -p wa -k sshd
+
+# Monitor execve of high-risk binaries (T1059, T1071)
+-a always,exit -F arch=b64 -S execve -F exe=/usr/bin/ncat -k suspicious_exec
+-a always,exit -F arch=b64 -S execve -F exe=/usr/bin/nc -k suspicious_exec
+-a always,exit -F arch=b64 -S execve -F exe=/usr/bin/socat -k suspicious_exec
+-a always,exit -F arch=b64 -S execve -F exe=/usr/bin/curl -k suspicious_exec
+-a always,exit -F arch=b64 -S execve -F exe=/usr/bin/wget -k suspicious_exec
+-a always,exit -F arch=b64 -S execve -F exe=/usr/bin/python3 -k suspicious_exec
+
+# Privilege escalation / credential access
+-a always,exit -F arch=b64 -S ptrace -k cred_dump
+-w /usr/bin/sudo -p x -k priv_esc
+-a always,exit -F arch=b64 -S setuid -S setgid -k priv_esc
+
+# Persistence
+-w /etc/cron.d/ -p wa -k persistence
+-w /etc/crontab -p wa -k persistence
+-w /lib/systemd/system/ -p wa -k persistence
+-w /etc/systemd/system/ -p wa -k persistence
+-w /home/ -p wa -k user_persist -F auid>=1000

@@ -1,0 +1,41 @@
+<Sysmon schemaversion="4.90">
+  <HashAlgorithms>*</HashAlgorithms>
+  <CheckRevocation>false</CheckRevocation>
+  <DnsLookup>false</DnsLookup>
+  <EventFiltering>
+    <ProcessCreate onmatch="include">
+      <Image condition="end with">powershell.exe</Image>
+      <Image condition="end with">pwsh.exe</Image>
+      <Image condition="end with">cmd.exe</Image>
+      <Image condition="end with">wscript.exe</Image>
+      <Image condition="end with">cscript.exe</Image>
+      <Image condition="end with">mshta.exe</Image>
+      <Image condition="end with">rundll32.exe</Image>
+      <Image condition="end with">regsvr32.exe</Image>
+      <Image condition="end with">certutil.exe</Image>
+      <Image condition="end with">bitsadmin.exe</Image>
+    </ProcessCreate>
+    <NetworkConnect onmatch="include">
+      <Image condition="end with">powershell.exe</Image>
+      <Image condition="end with">cmd.exe</Image>
+      <Image condition="end with">rundll32.exe</Image>
+      <Image condition="end with">mshta.exe</Image>
+      <Image condition="end with">certutil.exe</Image>
+      <DestinationPort condition="is">4444</DestinationPort>
+      <DestinationPort condition="is">4443</DestinationPort>
+      <DestinationPort condition="is">8080</DestinationPort>
+    </NetworkConnect>
+    <ProcessAccess onmatch="include">
+      <TargetImage condition="end with">lsass.exe</TargetImage>
+    </ProcessAccess>
+    <CreateRemoteThread onmatch="include">
+      <TargetImage condition="end with">lsass.exe</TargetImage>
+      <TargetImage condition="end with">explorer.exe</TargetImage>
+      <TargetImage condition="end with">svchost.exe</TargetImage>
+    </CreateRemoteThread>
+    <FileCreate onmatch="include">
+      <TargetFilename condition="contains">\Startup\</TargetFilename>
+      <TargetFilename condition="contains">\Temp\</TargetFilename>
+    </FileCreate>
+  </EventFiltering>
+</Sysmon>

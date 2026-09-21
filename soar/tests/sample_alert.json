@@ -1,0 +1,1 @@
+{"timestamp":"2026-01-01T00:00:00Z","rule":{"id":"100102","level":15,"description":"Sysmon EID10: T1003 Possible LSASS credential dumping","mitre":{"id":["T1003.001"]}},"agent":{"name":"WIN-11"},"data":{"win":{"eventdata":{"targetImage":"C:\\Windows\\System32\\lsass.exe","sourceIp":"203.0.113.45"}}},"srcip":"203.0.113.45"}

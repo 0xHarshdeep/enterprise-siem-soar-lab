@@ -1,0 +1,4 @@
+# Local Suricata rules - lab tuned, mapped to ATT&CK
+alert http any any -> $HOME_NET any (msg:"LOCAL Possible Mimikatz download"; flow:established,to_server; content:"mimikatz"; http_uri; nocase; classtype:trojan-activity; sid:1000001; rev:1; metadata: mitre_tactic TA0006, mitre_technique T1003;)
+alert tls any any -> any any (msg:"LOCAL Possible C2 self-signed burst"; tls.sni; content:"."; threshold: type both, track by_src, count 20, seconds 60; classtype:trojan-activity; sid:1000002; rev:1;)
+alert dns any any -> any any (msg:"LOCAL DNS tunneling suspect long query"; dns.query; pcre:"/^.{40,}\./"; threshold: type both, track by_src, count 10, seconds 60; classtype:bad-unknown; sid:1000003; rev:1;)

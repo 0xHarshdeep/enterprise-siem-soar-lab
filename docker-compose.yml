@@ -1,0 +1,62 @@
+version: '3.8'
+services:
+  wazuh-indexer:
+    image: wazuh/wazuh-indexer:4.8.0
+    environment:
+      - OPENSEARCH_JAVA_OPTS=-Xms1g -Xmx1g
+    volumes:
+      - wazuh-indexer-data:/var/lib/wazuh-indexer
+    ports:
+      - "9200:9200"
+    networks: [siem]
+
+  wazuh-manager:
+    image: wazuh/wazuh-manager:4.8.0
+    volumes:
+      - ./config/wazuh/rules/local_rules.xml:/var/ossec/etc/rules/local_rules.xml:ro
+      - wazuh-data:/var/ossec/data
+      - /var/ossec/logs/alerts/alerts.json:/var/ossec/logs/alerts/alerts.json
+    ports:
+      - "1514:1514/udp"
+      - "1515:1515"
+      - "55000:55000"
+    depends_on: [wazuh-indexer]
+    networks: [siem]
+
+  wazuh-dashboard:
+    image: wazuh/wazuh-dashboard:4.8.0
+    ports:
+      - "5601:5601"
+    depends_on: [wazuh-indexer, wazuh-manager]
+    networks: [siem]
+
+  suricata:
+    image: jasonish/suricata:latest
+    container_name: suricata
+    cap_add: [NET_ADMIN, NET_RAW]
+    network_mode: host
+    volumes:
+      - ./config/suricata/suricata.yaml:/etc/suricata/suricata.yaml:ro
+      - ./config/suricata/rules/local.rules:/var/lib/suricata/rules/local.rules:ro
+      - suricata-logs:/var/log/suricata
+    command: ["-i", "eth0"]
+
+  soar:
+    build: ./soar
+    volumes:
+      - /var/ossec/logs/alerts/alerts.json:/alerts/alerts.json:ro
+    environment:
+      - WEBHOOK_URL=${WEBHOOK_URL:-}
+      - DRY_RUN=${DRY_RUN:-false}
+    cap_add: [NET_ADMIN]
+    depends_on: [wazuh-manager]
+    networks: [siem]
+
+volumes:
+  wazuh-indexer-data:
+  wazuh-data:
+  suricata-logs:
+
+networks:
+  siem:
+    driver: bridge

@@ -1,0 +1,43 @@
+<group name="local,sysmon,">
+  <!-- T1059 Command & Scripting Interpreter: suspicious LOLBins -->
+  <rule id="100101" level="12">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.image" type="pcre2">(?i)(powershell\.exe|pwsh\.exe|cmd\.exe|wscript\.exe|cscript\.exe|mshta\.exe|rundll32\.exe|regsvr32\.exe|certutil\.exe|bitsadmin\.exe|msbuild\.exe)</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(-enc|-encodedcommand|frombase64string|downloadstring|downloadfile|invoke-expression|iex|hidden|bypass|mimikatz|sekurlsa|procdump|ntdsutil)</field>
+    <description>Sysmon: T1059 Suspicious scripting / LOLBin with malicious keywords</description>
+    <mitre><id>T1059</id><tactic>Execution</tactic></mitre>
+  </rule>
+
+  <!-- T1003 Credential Dumping: LSASS access EID 10 -->
+  <rule id="100102" level="15">
+    <if_group>sysmon_event10</if_group>
+    <field name="win.eventdata.targetImage" type="pcre2">(?i)lsass\.exe$</field>
+    <field name="win.eventdata.grantedAccess" type="pcre2">0x(1010|1438|143a|1fffff|1410)</field>
+    <description>Sysmon EID10: T1003 Possible LSASS credential dumping</description>
+    <mitre><id>T1003.001</id><tactic>Credential Access</tactic></mitre>
+  </rule>
+
+  <!-- T1110 Brute Force: multiple auth failures -->
+  <rule id="100103" level="10" frequency="8" timeframe="120">
+    <if_matched_group>authentication_failed</if_matched_group>
+    <description>Wazuh: T1110 Possible brute force - 8 auth failures in 120s</description>
+    <mitre><id>T1110</id><tactic>Credential Access</tactic></mitre>
+  </rule>
+
+  <!-- Suricata high severity forward to SOAR -->
+  <rule id="100104" level="12">
+    <if_group>suricata</if_group>
+    <field name="data.alert.severity" type="pcre2">^[12]$</field>
+    <description>Suricata IDS high-severity alert: possible C2 / exploit</description>
+    <mitre><id>T1071</id><tactic>Command and Control</tactic></mitre>
+  </rule>
+
+  <!-- Linux auditd: suspicious exec + privesc -->
+  <rule id="100105" level="12">
+    <if_group>audit</if_group>
+    <field name="audit.type" type="pcre2">SYSCALL|EXECVE</field>
+    <field name="audit.exe" type="pcre2">(?i)(nmap|nc|ncat|socat|curl|wget|python3?|perl|ruby|bash|sh)(.*)?$</field>
+    <description>Linux auditd: suspicious binary exec, possible T1059/T1071</description>
+    <mitre><id>T1059.004</id><tactic>Execution</tactic></mitre>
+  </rule>
+</group>

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Cloud SOC & SOAR Incident Response Console</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        .pulse-dot {
+            box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+
+    <!-- Top Navigation / Enterprise Header -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur px-6 py-3.5 flex items-center justify-between sticky top-0 z-50">
+        <div class="flex items-center space-x-3">
+            <div class="w-8 h-8 rounded bg-gradient-to-tr from-cyan-600 to-blue-500 flex items-center justify-center text-white shadow-lg shadow-cyan-500/20">
+                <i class="fa-solid fa-shield-halved text-lg"></i>
+            </div>
+            <div>
+                <div class="flex items-center space-x-2">
+                    <h1 class="text-base font-bold tracking-tight text-white">SENTINEL-DEFENSE // ENTERPRISE SOC</h1>
+                    <span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-cyan-950 text-cyan-400 border border-cyan-800">PROJECT 1</span>
+                </div>
+                <p class="text-xs text-slate-400 font-mono">Detection Engineering & Automated SOAR Containment Lab</p>
+            </div>
+        </div>
+
+        <div class="flex items-center space-x-6 text-xs">
+            <div class="flex items-center space-x-2 bg-slate-800/60 px-3 py-1.5 rounded-md border border-slate-700/60">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 pulse-dot"></span>
+                <span class="text-slate-300">Sysmon & Suricata: <strong class="text-emerald-400">INGESTING</strong></span>
+            </div>
+            <div class="flex items-center space-x-2 bg-slate-800/60 px-3 py-1.5 rounded-md border border-slate-700/60">
+                <i class="fa-solid fa-robot text-cyan-400"></i>
+                <span class="text-slate-300">SOAR Daemon: <strong class="text-cyan-400">ACTIVE (iptables)</strong></span>
+            </div>
+            <div class="text-right font-mono text-slate-400 text-[11px]">
+                <span id="live-time">2026-09-21 04:48:42 UTC</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dashboard Container -->
+    <main class="p-6 max-w-[1600px] mx-auto space-y-6">
+
+        <!-- Top Metrics Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-4 shadow-sm hover:border-slate-700 transition">
+                <div class="flex items-center justify-between text-slate-400 text-xs mb-2">
+                    <span>Active Telemetry Events</span>
+                    <i class="fa-solid fa-chart-line text-cyan-400"></i>
+                </div>
+                <div class="text-2xl font-bold font-mono text-white tracking-tight">142,890</div>
+                <div class="mt-2 flex items-center text-xs text-emerald-400 font-mono">
+                    <i class="fa-solid fa-arrow-trend-up mr-1"></i> +1,420 events/sec (Sysmon EID 1, 3, 10)
+                </div>
+            </div>
+
+            <div class="bg-slate-900/60 border border-red-900/40 rounded-xl p-4 shadow-sm hover:border-red-800/60 transition bg-gradient-to-br from-red-950/20 to-transparent">
+                <div class="flex items-center justify-between text-red-400 text-xs mb-2">
+                    <span>Critical Incidents (Level >= 10)</span>
+                    <i class="fa-solid fa-triangle-exclamation text-red-400"></i>
+                </div>
+                <div class="text-2xl font-bold font-mono text-red-400 tracking-tight" id="critical-count">3</div>
+                <div class="mt-2 text-xs text-slate-400 font-mono">
+                    Triggered by Sigma rules T1003 / T1059
+                </div>
+            </div>
+
+            <div class="bg-slate-900/60 border border-cyan-900/40 rounded-xl p-4 shadow-sm hover:border-cyan-800/60 transition bg-gradient-to-br from-cyan-950/20 to-transparent">
+                <div class="flex items-center justify-between text-cyan-400 text-xs mb-2">
+                    <span>SOAR Enforced Blocks</span>
+                    <i class="fa-solid fa-shield-virus text-cyan-400"></i>
+                </div>
+                <div class="text-2xl font-bold font-mono text-cyan-300 tracking-tight" id="block-count">3</div>
+                <div class="mt-2 text-xs text-slate-400 font-mono">
+                    Sub-second host firewall isolation
+                </div>
+            </div>
+
+            <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-4 shadow-sm hover:border-slate-700 transition">
+                <div class="flex items-center justify-between text-slate-400 text-xs mb-2">
+                    <span>Mean Time to Respond (MTTR)</span>
+                    <i class="fa-solid fa-stopwatch text-emerald-400"></i>
+                </div>
+                <div class="text-2xl font-bold font-mono text-emerald-400 tracking-tight">410 ms</div>
+                <div class="mt-2 text-xs text-slate-400 font-mono">
+                    Automated daemon vs 45m human SLA
+                </div>
+            </div>
+        </div>
+
+        <!-- Attack Simulation & Interactive Controls Bar -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center space-x-3">
+                <div class="w-7 h-7 rounded bg-amber-500/20 border border-amber-500/40 text-amber-400 flex items-center justify-center text-xs">
+                    <i class="fa-solid fa-flask"></i>
+                </div>
+                <div>
+                    <h2 class="text-sm font-semibold text-white">Live Attack Simulator & Telemetry Injector</h2>
+                    <p class="text-xs text-slate-400">Inject synthetic adversary techniques to test detection rules & automated SOAR isolation</p>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-2">
+                <button onclick="triggerSimulation('lsass')" class="px-3.5 py-2 bg-red-600/80 hover:bg-red-600 text-white rounded-lg text-xs font-medium font-mono border border-red-500/50 shadow-sm transition flex items-center space-x-2">
+                    <i class="fa-solid fa-skull"></i>
+                    <span>Inject LSASS Memory Dump (T1003.001)</span>
+                </button>
+                <button onclick="triggerSimulation('powershell')" class="px-3.5 py-2 bg-amber-600/80 hover:bg-amber-600 text-white rounded-lg text-xs font-medium font-mono border border-amber-500/50 shadow-sm transition flex items-center space-x-2">
+                    <i class="fa-solid fa-terminal"></i>
+                    <span>Inject Encoded PowerShell (T1059.001)</span>
+                </button>
+                <button onclick="triggerSimulation('benign')" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-medium font-mono border border-slate-700 transition flex items-center space-x-1.5">
+                    <i class="fa-solid fa-check"></i>
+                    <span>Inject Normal Auth Log</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Grid: Live SIEM Alert Feed (Left) & SOAR Actions + MITRE Matrix (Right) -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <!-- Left 2 Cols: Real-time Alert Feed Table -->
+            <div class="lg:col-span-2 bg-slate-900/60 border border-slate-800 rounded-xl flex flex-col overflow-hidden">
+                <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between bg-slate-900/40">
+                    <div class="flex items-center space-x-2">
+                        <i class="fa-solid fa-bolt text-amber-400 text-xs"></i>
+                        <h2 class="text-sm font-semibold text-white">Live SIEM Detection Event Stream</h2>
+                    </div>
+                    <span class="text-xs font-mono text-slate-400">Decoders: Sysmon / Suricata / Wazuh</span>
+                </div>
+
+                <div class="overflow-x-auto flex-1">
+                    <table class="w-full text-left text-xs font-mono">
+                        <thead class="bg-slate-950/60 text-slate-400 border-b border-slate-800 uppercase text-[10px] tracking-wider">
+                            <tr>
+                                <th class="py-2.5 px-4">Severity</th>
+                                <th class="py-2.5 px-3">Rule & Description</th>
+                                <th class="py-2.5 px-3">Technique</th>
+                                <th class="py-2.5 px-3">Source IP</th>
+                                <th class="py-2.5 px-3">SOAR Response</th>
+                            </tr>
+                        </thead>
+                        <tbody id="alert-tbody" class="divide-y divide-slate-800/60 text-slate-300">
+                            {% for a in alerts %}
+                            <tr class="hover:bg-slate-800/40 transition">
+                                <td class="py-3 px-4">
+                                    {% if a.severity == 'CRITICAL' %}
+                                    <span class="px-2 py-0.5 rounded font-bold text-[10px] bg-red-950 text-red-400 border border-red-800">CRITICAL (L{{ a.level }})</span>
+                                    {% elif a.severity == 'HIGH' %}
+                                    <span class="px-2 py-0.5 rounded font-bold text-[10px] bg-amber-950 text-amber-400 border border-amber-800">HIGH (L{{ a.level }})</span>
+                                    {% else %}
+                                    <span class="px-2 py-0.5 rounded text-[10px] bg-slate-800 text-slate-400 border border-slate-700">INFO (L{{ a.level }})</span>
+                                    {% endif %}
+                                </td>
+                                <td class="py-3 px-3">
+                                    <div class="font-medium text-white">{{ a.name }}</div>
+                                    <div class="text-[10px] text-slate-400 truncate max-w-xs">{{ a.process }}</div>
+                                </td>
+                                <td class="py-3 px-3">
+                                    <span class="text-cyan-400">{{ a.technique }}</span>
+                                </td>
+                                <td class="py-3 px-3 text-slate-300">{{ a.source_ip }}</td>
+                                <td class="py-3 px-3">
+                                    {% if a.soar_status == 'FIREWALL_CONTAINED' %}
+                                    <span class="inline-flex items-center text-emerald-400 text-[11px] font-semibold">
+                                        <i class="fa-solid fa-lock text-[10px] mr-1"></i> ISOLATED
+                                    </span>
+                                    {% else %}
+                                    <span class="text-slate-500 text-[11px]">PASS</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Right 1 Col: Automated SOAR Actions & MITRE Matrix -->
+            <div class="space-y-6">
+
+                <!-- SOAR Firewall Containment Feed -->
+                <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-4 space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                        <div class="flex items-center space-x-2">
+                            <i class="fa-solid fa-shield-cat text-cyan-400 text-sm"></i>
+                            <h2 class="text-xs font-semibold text-white uppercase tracking-wider">Automated SOAR Action Log</h2>
+                        </div>
+                        <span class="text-[10px] font-mono text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800">ENFORCING</span>
+                    </div>
+
+                    <div id="blocked-container" class="space-y-2.5 font-mono text-xs">
+                        {% for b in blocked_ips %}
+                        <div class="bg-slate-950/80 p-2.5 rounded border border-slate-800 text-slate-300 space-y-1">
+                            <div class="flex items-center justify-between text-[11px]">
+                                <span class="text-red-400 font-bold"><i class="fa-solid fa-ban mr-1"></i>{{ b.ip }}</span>
+                                <span class="text-slate-500 text-[10px]">{{ b.timestamp }}</span>
+                            </div>
+                            <div class="text-[10px] text-slate-400 truncate">{{ b.rule }}</div>
+                            <div class="text-[10px] text-cyan-400 bg-slate-900 px-1.5 py-0.5 rounded font-mono truncate border border-slate-800">
+                                {{ b.action }}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- MITRE ATT&CK Enterprise Matrix Detection Heatmap -->
+                <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-4 space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                        <div class="flex items-center space-x-2">
+                            <i class="fa-solid fa-network-wired text-purple-400 text-sm"></i>
+                            <h2 class="text-xs font-semibold text-white uppercase tracking-wider">MITRE ATT&CK Matrix Coverage</h2>
+                        </div>
+                        <span class="text-[10px] font-mono text-purple-400">v14.1 Enterprise</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 text-xs font-mono">
+                        <div class="bg-red-950/40 border border-red-800/80 p-2 rounded">
+                            <div class="text-[10px] text-red-400 font-semibold">T1003.001</div>
+                            <div class="text-[11px] text-white">LSASS Memory Dump</div>
+                            <div class="text-[9px] text-slate-400 mt-1">Status: <span class="text-emerald-400">DETECTED & BLOCKED</span></div>
+                        </div>
+                        <div class="bg-amber-950/40 border border-amber-800/80 p-2 rounded">
+                            <div class="text-[10px] text-amber-400 font-semibold">T1059.001</div>
+                            <div class="text-[11px] text-white">PowerShell Cradles</div>
+                            <div class="text-[9px] text-slate-400 mt-1">Status: <span class="text-emerald-400">DETECTED & BLOCKED</span></div>
+                        </div>
+                        <div class="bg-red-950/40 border border-red-800/80 p-2 rounded">
+                            <div class="text-[10px] text-red-400 font-semibold">T1071.001</div>
+                            <div class="text-[11px] text-white">Anomalous C2 Web</div>
+                            <div class="text-[9px] text-slate-400 mt-1">Status: <span class="text-emerald-400">DETECTED & BLOCKED</span></div>
+                        </div>
+                        <div class="bg-slate-950 border border-slate-800 p-2 rounded">
+                            <div class="text-[10px] text-slate-400 font-semibold">T1055</div>
+                            <div class="text-[11px] text-slate-300">Process Injection</div>
+                            <div class="text-[9px] text-slate-500 mt-1">Status: <span class="text-cyan-400">MONITORED</span></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        async function triggerSimulation(type) {
+            try {
+                const res = await fetch('/api/simulate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ type: type })
+                });
+                const data = await res.json();
+                if (data.status === 'success') {
+                    window.location.reload();
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+    </script>
+</body>
+</html>
