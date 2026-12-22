@@ -50,3 +50,29 @@ Tune: raise frequency to 12 if noisy, exclude `GRANTED 0x1000` (Query only), all
 
 ## Resume bullets
 Copy as-is — matches implementation above.
+
+## What is real and what is not
+
+**Real, verified on 2026-12-22**
+
+- `soar/soar_daemon.py` compiles and runs offline against `soar/tests/sample_alert.json`
+  (`python soar/soar_daemon.py --once soar/tests/sample_alert.json --dry-run` prints
+  `[DRY-RUN] would block 203.0.113.45`).
+- Five Wazuh rules (`config/wazuh/rules/local_rules.xml`: 100101–100105) map to
+  T1059, T1003.001, T1110, T1071, T1059.004; Suricata local rules (sids 1000001–1000003)
+  and auditd rules are in `config/` and match the README table.
+- `docker-compose.yml`, the SOAR Dockerfile, dashboard Flask app and `run_dashboard.sh` exist in the repo.
+
+**Not claimed / limitations**
+
+- **No live end-to-end run is recorded in this repo.** There is no captured Wazuh `alerts.json`,
+  no firewall log, and no Atomic Red Team transcript checked in — the validation steps in
+  "Validation" are the procedure to run, not a log of a completed run.
+- **The dashboard screenshot shows sample data.** `dashboard/app.py` ships with a hard-coded
+  `ALERTS` demo list (the 2026-09-21 timestamps and 203.0.113.0/198.51.100.0 addresses are
+  documentation-range test values). It is a UI demo, not a capture from a production SOC.
+- The SOAR daemon was only exercised with `--dry-run` here; real `iptables`/`netsh`
+  blocking and webhook delivery were not executed on a live alert stream.
+- The lab is Windows/Linux VM + Docker based; nothing was run in a cloud environment despite
+  the report's "Cloud SOC" wording.
+
