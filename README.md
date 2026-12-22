@@ -51,6 +51,13 @@ Tune: raise frequency to 12 if noisy, exclude `GRANTED 0x1000` (Query only), all
 ## Resume bullets
 Copy as-is — matches implementation above.
 
+## Dashboard data is a demo
+
+The numbers at the top of the console screenshot (142,890 events, 3 blocks, 410 ms MTTR, a fixed
+2026-09-21 clock) are **static demo values in `dashboard/templates/index.html`**, not a measurement
+from a running sensor. The console exists to show the alert/response UI; the telemetry and SOAR
+logic live in `config/` and `soar/soar_daemon.py`.
+
 ## What is real and what is not
 
 **Real, verified on 2026-12-22**
